@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Tools or Bots</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh; /* height: 100vh se badal kar min-height kiya */
+    background:#020617;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    overflow-x:hidden; /* Pura hidden karne ke bajaye sirf sideways scroll roka */
+    padding: 20px;
+    position: relative;
+}
+
+/* Glow Background */
+body::before{
+    content:"";
+    position:absolute;
+    width:700px;
+    height:700px;
+    background:#0ea5ff;
+    filter:blur(250px);
+    opacity:.18;
+    top:-250px;
+    left:-250px;
+    animation:move 10s infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes move{
+    100%{
+        transform:translate(200px,150px);
+    }
+}
+
+/* Dots Background */
+body::after{
+    content:"";
+    position:absolute;
+    top: 0;
+    left: 0;
+    width:100%;
+    height:100%;
+    background-image:radial-gradient(circle,#ffffff22 1px,transparent 1px);
+    background-size:50px 50px;
+    opacity:.2;
+    z-index: 1; /* Card ke peeche rakhne ke liye */
+    pointer-events: none; /* Taaki click karne me disturb na kare */
+}
+
+/* ADMIN BOX */
+.admin{
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.15);
+    padding:15px;
+    border-radius:20px;
+    text-align:center;
+    width:170px;
+    z-index:10;
+}
+
+/* FIXED LOGO */
+.logo{
+    width:75px;
+    height:75px;
+    margin:auto;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:40px;
+    font-weight:bold;
+    background:#0f172a;
+    border:3px solid #0ea5ff;
+    box-shadow:0 0 25px #0ea5ff;
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    50%{
+        box-shadow:0 0 55px #0ea5ff;
+    }
+}
+
+.admin p{
+    margin-top:10px;
+    font-size:14px;
+    opacity:1;
+    color:white;
+}
+
+/* MAIN CARD */
+.card{
+    width:100%;
+    max-width:850px; /* Isse screen choti hone par card apne aap shrink hoga */
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+    border-radius:30px;
+    padding:60px 40px;
+    text-align:center;
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:0 0 40px rgba(14,165,255,0.25);
+    z-index:5;
+}
+
+h1{
+    font-size:60px;
+    margin-bottom:10px;
+}
+
+.blue{
+    color:#0ea5ff;
+}
+
+.tag{
+    color:#94a3b8;
+    letter-spacing:6px;
+    margin-bottom:40px;
+}
+
+/* ROOM CODE */
+.roomBox{
+    display:none;
+    margin-bottom:25px;
+    font-size:22px;
+    color:#0ea5ff;
+    font-weight:bold;
+}
+
+/* BUTTONS */
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+button{
+    padding:16px 40px;
+    font-size:20px;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(45deg,#0ea5ff,#1d4ed8);
+    box-shadow:0 0 20px #0ea5ff;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 45px #0ea5ff;
+}
+
+/* RESPONSIVE DESIGN (For Mobile & Tablets) */
+@media (max-width: 768px) {
+    body {
+        align-items: flex-start; /* Mobile par top se space milega */
+        padding-top: 140px; /* Admin box ke liye space */
+    }
+    h1 {
+        font-size: 36px; /* Text chota ho jayega */
+    }
+    .card {
+        padding: 40px 20px;
+    }
+    button {
+        width: 100%; /* Mobile par buttons full width ho jayenge */
+        font-size: 18px;
+    }
+    .tag {
+        font-size: 12px;
+        letter-spacing: 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin">
+    <div class="logo">V</div>
+    <p>Admin - V Lab</p>
+</div>
+
+<div class="card">
+    <h1>Secret <span class="blue">Tools</span> or Bots</h1>
+    <div class="tag">PRIVATE • SECURE • TEMPORARY</div>
+    <div class="roomBox" id="roomBox"></div>
+    <div class="buttons">
+        <button onclick="createRoom()">Create Room</button>
+        <button onclick="joinRoom()">Join Room</button>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket = io();
+let username = prompt("Enter Your Name");
+
+if(!username || username.trim() === ""){
+    username = "Guest_" + Math.floor(Math.random()*10000);
+}
+let currentRoom = "";
+
+function createRoom(){
+
+    currentRoom = Math.random()
+    .toString(36)
+    .substring(2,8)
+    .toUpperCase();
+
+    document.getElementById("roomBox").style.display = "block";
+    document.getElementById("roomBox").innerText =
+    "Room Code: " + currentRoom;
+
+    socket.emit("joinRoom", currentRoom);
+
+    openChat();
+}
+
+function joinRoom(){
+
+    let code = prompt("Enter Room Code");
+
+    if(code){
+
+        currentRoom = code.toUpperCase();
+
+        document.getElementById("roomBox").style.display = "block";
+        document.getElementById("roomBox").innerText =
+        "Joined Room: " + currentRoom;
+
+        socket.emit("joinRoom", currentRoom);
+
+        openChat();
+    }
+}
+
+function openChat(){
+
+    document.querySelector(".buttons").innerHTML = `
+
+    <div style="width:100%;">
+
+        <div id="messages"
+        style="
+        height:300px;
+        overflow-y:auto;
+        background:#0f172a;
+        border-radius:15px;
+        padding:15px;
+        margin-bottom:15px;
+        text-align:left;">
+        </div>
+
+        <input
+        id="msg"
+        placeholder="Type Message..."
+        style="
+        width:70%;
+        padding:15px;
+        border:none;
+        border-radius:12px;">
+
+        <button onclick="sendMessage()">
+        Send
+        </button>
+
+    </div>
+
+    `;
+}
+
+function sendMessage(){
+
+    let input =
+    document.getElementById("msg");
+
+    let message =
+    input.value.trim();
+
+    if(message === "") return;
+
+    socket.emit("chatMessage",{
+    room: currentRoom,
+    message: message,
+    sender: username
+});
+
+    input.value = "";
+}
+
+socket.on("chatMessage",(data)=>{
+
+    let box =
+    document.getElementById("messages");
+
+    if(box){
+
+        let mine =
+        data.sender === username;
+
+        box.innerHTML += `
+        <div style="
+        display:flex;
+        justify-content:${mine ? "flex-end" : "flex-start"};
+        margin-bottom:10px;">
+
+            <div style="
+            max-width:70%;
+            background:${mine ? "#0ea5ff" : "#1e293b"};
+            padding:12px;
+            border-radius:12px;
+            color:white;">
+
+                <b>${data.sender}</b><br>
+                ${data.message}
+
+            </div>
+
+        </div>
+        `;
+
+        box.scrollTop =
+        box.scrollHeight;
+    }
+});
+
+</script>
